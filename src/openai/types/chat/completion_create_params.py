@@ -22,7 +22,6 @@ from .chat_completion_function_call_option_param import ChatCompletionFunctionCa
 
 __all__ = [
     "CompletionCreateParamsBase",
-    "ExprValue",
     "FunctionCall",
     "Function",
     "ResponseFormat",
@@ -32,19 +31,6 @@ __all__ = [
     "CompletionCreateParamsNonStreaming",
     "CompletionCreateParamsStreaming",
 ]
-
-
-class ExprValue(TypedDict, total=False):
-    """Expression value for guided generation constraints."""
-
-    type: str
-    """The type of the expression."""
-
-    expr: str
-    """The expression string."""
-
-    text: "ExprValue"
-    """Nested expression value for text."""
 
 
 class CompletionCreateParamsBase(TypedDict, total=False):
@@ -104,14 +90,26 @@ class CompletionCreateParamsBase(TypedDict, total=False):
     A list of functions the model may generate JSON inputs for.
     """
 
-    guided_choice_expr: Optional[ExprValue]
-    """Expression value for guided choice generation constraints."""
+    guided_choice: Optional[List[str]]
+    """Output guidance: specifies that output can only be one of the characters in the list.
 
-    guided_json_expr: Optional[ExprValue]
-    """Expression value for guided JSON generation constraints."""
+    Mutually exclusive with guided_json and guided_regex.
+    If specified, the output will be exactly one of the choices.
+    """
 
-    guided_regex_expr: Optional[ExprValue]
-    """Expression value for guided regex generation constraints."""
+    guided_json: Union[str, object, None]
+    """Output guidance: specifies that output must conform to a predefined JSON format.
+
+    Mutually exclusive with guided_choice and guided_regex.
+    If specified, the output will follow the JSON schema.
+    """
+
+    guided_regex: Optional[str]
+    """Output guidance: specifies that output must match the regex pattern.
+
+    Mutually exclusive with guided_choice and guided_json.
+    If specified, the output will follow the regex pattern.
+    """
 
     logit_bias: Optional[Dict[str, int]]
     """Modify the likelihood of specified tokens appearing in the completion.
